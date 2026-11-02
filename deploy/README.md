@@ -40,5 +40,3 @@ Comprobación rápida (debe responder 200; una operación de actualización, 405
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://peruvian-food-ontology.onrender.com/\$/ping
 ```
-
-Evidencias para el informe: captura del panel de Render, de la interfaz de Fuseki con una consulta, del prototipo (`prototype/recommender.html`) y de la salida de `evaluate.py` contra la URL pública.

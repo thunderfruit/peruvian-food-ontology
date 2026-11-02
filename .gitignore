@@ -13,3 +13,8 @@ report/build/
 .idea/
 research_notes/
 reports/
+report/
+docs/
+scripts/sus_score.py
+scripts/figures.py
+results/sus_*
