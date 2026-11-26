@@ -1,4 +1,4 @@
-# Apache Jena Fuseki with both ontology versions baked in (read-only).
+# Apache Jena Fuseki with the ontology baked in (read-only).
 # Render builds it from the repo root (Dockerfile path deploy/Dockerfile); locally: podman build -f deploy/Dockerfile -t peruvian-food-fuseki .
 FROM docker.io/library/eclipse-temurin:21-jre
 
@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
     && mv /opt/apache-jena-fuseki-${JENA_VERSION} /opt/fuseki \
     && apt-get purge -y curl && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
 
-COPY ontology/peruvian_food_base.ttl ontology/peruvian_food_refined.ttl /data/
+COPY ontology/peruvian_food.ttl /data/
 COPY deploy/config.ttl /opt/fuseki/config.ttl
 # FUSEKI_BASE is /opt/fuseki/run; this replaces the default localhost-only admin rule
 COPY deploy/shiro.ini /opt/fuseki/run/shiro.ini

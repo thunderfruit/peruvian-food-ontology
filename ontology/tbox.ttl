@@ -48,7 +48,7 @@ pf:Selva a pf:RegionGastronomica, owl:NamedIndividual ; rdfs:label "Selva"@es .
 
 # Propiedades de objeto
 pf:tieneIngrediente a owl:ObjectProperty ; rdfs:domain pf:Plato ; rdfs:range pf:Ingrediente ;
-    # Un plato contiene también los componentes de sus ingredientes (regla refine/20_components.ru)
+    # Un plato contiene también los componentes de sus ingredientes (regla ingredients/20_components.ru)
     owl:propertyChainAxiom ( pf:tieneIngrediente pf:tieneComponente ) ;
     rdfs:label "tiene ingrediente"@es .
 pf:tieneComponente a owl:ObjectProperty, owl:TransitiveProperty ;

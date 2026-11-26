@@ -1,7 +1,7 @@
 """Build the knowledge base: TBox + ABox from data/*.csv + inference rules.
 
-Usage: python scripts/build.py base|refined
-Output: ontology/peruvian_food_<version>.ttl (materialized, ready for Fuseki or Protege).
+Usage: python scripts/build.py
+Output: ontology/peruvian_food.ttl (materialized, ready for Fuseki or Protege).
 """
 import csv
 import re
@@ -16,7 +16,7 @@ PF = Namespace("https://thunderfruit.github.io/peruvian-food-ontology/ontology#"
 GROUP_CLASS = {"andino": PF.InsumoAndino, "marino": PF.InsumoMarino,
                "amazonico": PF.InsumoAmazonico, "general": PF.InsumoGeneral}
 REGION = {"costa": PF.Costa, "sierra": PF.Sierra, "selva": PF.Selva}
-RULE_DIRS = {"base": ["core", "profiles_base"], "refined": ["refine", "core", "profiles_refined"]}
+RULE_DIRS = ["ingredients", "core", "profiles"]  # order matters
 
 
 def slug(text):
@@ -75,7 +75,7 @@ def build_abox(g):
             if slug(s) in known:
                 errors.append(f"sinónimo '{s}' repetido o igual a un id")
             known.add(slug(s))
-            alias = iri("ingrediente", s)  # alias carries no data: only the refined rules resolve it
+            alias = iri("ingrediente", s)  # alias carries no data: only the synonym rule resolves it
             g.add((alias, RDF.type, PF.Ingrediente))
             g.add((alias, RDFS.label, Literal(s, lang="es")))
             g.add((alias, PF.sinonimoDe, node))
@@ -108,8 +108,8 @@ def build_abox(g):
     return errors, warnings
 
 
-def apply_rules(g, version):
-    for folder in RULE_DIRS[version]:
+def apply_rules(g):
+    for folder in RULE_DIRS:
         for rule in sorted((ROOT / "ontology" / "rules" / folder).glob("*.ru")):
             g.update(rule.read_text(encoding="utf-8"))
 
@@ -127,9 +127,6 @@ def metrics(g):
 
 
 def main():
-    version = sys.argv[1] if len(sys.argv) > 1 else ""
-    if version not in RULE_DIRS:
-        sys.exit("uso: python scripts/build.py base|refined")
     g = Graph()
     g.bind("pf", PF)
     g.parse(ROOT / "ontology" / "tbox.ttl")
@@ -142,8 +139,8 @@ def main():
         print("AVISO:", w, file=sys.stderr)
     if errors:
         sys.exit("ERRORES en los datos:\n" + "\n".join(errors))
-    apply_rules(g, version)
-    out = ROOT / "ontology" / f"peruvian_food_{version}.ttl"
+    apply_rules(g)
+    out = ROOT / "ontology" / "peruvian_food.ttl"
     g.serialize(out, format="turtle")
     print(out.relative_to(ROOT), metrics(g))
 

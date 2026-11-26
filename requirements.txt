@@ -1,3 +1,2 @@
 rdflib
-scipy
 owlready2

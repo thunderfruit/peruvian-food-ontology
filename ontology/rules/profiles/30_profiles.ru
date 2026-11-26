@@ -1,4 +1,4 @@
-# Perfiles cualitativos, versión refinada (tras el análisis de errores de la versión base):
+# Perfiles cualitativos (criterios ajustados al analizar errores sobre las consultas de prueba):
 # - Bajo en calorías: técnica saludable; se admite aceite vegetal en poca cantidad, pero no grasa animal,
 #   carne grasa, azúcar añadido, maní o frutos secos, ni dos o más lácteos.
 # - Alto en proteínas: fuente proteica principal (carne, ave, pescado, marisco o legumbre); el huevo y los
