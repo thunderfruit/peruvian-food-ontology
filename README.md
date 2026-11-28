@@ -6,6 +6,8 @@ Ontología OWL 2 de platos de la cocina peruana (costa, sierra y selva, con énf
 
 **Ontología en WebProtégé:** https://webprotege.stanford.edu/#projects/99469a5d-e3c7-441f-973f-9bf499b1798e/edit/Classes (requiere iniciar sesión)
 
+**Estado:** proyecto de curso en desarrollo; no usar para decisiones sobre alergias o salud.
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -35,7 +37,11 @@ Despliegue: `deploy/README.md`.
 - `data/*.csv` es la única fuente de datos. `build.py` la valida, la convierte en individuos OWL sobre `ontology/tbox.ttl` y aplica las reglas de inferencia (SPARQL Update), con lo que el resultado queda materializado.
 - **Base** = `rules/core` (alérgenos de los ingredientes, dietas) + `rules/profiles_base` (perfiles solo por técnica y categorías directas).
 - **Refinada** = `rules/refine` (sinónimos regionales, ingredientes derivados con la cadena `tieneIngrediente o tieneComponente`, contaminación cruzada) + `rules/core` + `rules/profiles_refined` (perfiles que además tienen en cuenta azúcar, grasa animal, maní y frutos secos, varios lácteos y la fuente proteica principal).
-- Las consultas (`queries/queries.csv`) son las mismas para ambas versiones. El gold standard sale de `data/gold_dishes.csv`, que se anota a mano, plato por plato, sin mirar la ontología, y todavia no lo ha validado un especialista en nutricion.
+- Las consultas (`queries/queries.csv`) son las mismas para ambas versiones. El gold standard sale de `data/gold_dishes.csv`. La versión actual, igual que el conjunto de datos, se redactó con una IA (Claude) a partir de las recetas citadas; todavía faltan la anotación manual a ciegas y la validación de un especialista, así que las métricas son preliminares.
 - Datos: 100 platos (50 costa, 30 sierra, 20 selva; 9 de Trujillo), 146 ingredientes con 59 sinónimos, 30 consultas (12, 12 y 6 criterios).
 - **Fuentes:** cada plato de `dishes.csv` cita en `source` al menos una fuente institucional (INEI, PromPerú, Andina, Ministerio de Cultura, INS o TV Perú); la receta citada define sus ingredientes.
-- **Pendiente del equipo:** `gold_dishes.csv` lo anotó el equipo a partir de esas recetas; falta validarlo con especialistas en nutrición. Si cambian los datos, se vuelven a correr todos los scripts.
+- **Pendiente:** anotación manual a ciegas de `gold_dishes.csv` y validación con especialistas en nutrición. Si cambian los datos, se vuelven a correr todos los scripts.
+
+## Licencia
+
+[MIT](LICENSE).
