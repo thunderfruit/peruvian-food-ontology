@@ -1,4 +1,4 @@
-"""Check each ontology version with the HermiT reasoner (bundled with owlready2, needs Java).
+"""Check the ontology with the HermiT reasoner (bundled with owlready2, needs Java).
 
 Usage: python scripts/check_consistency.py
 Writes results/consistency.txt.
@@ -12,9 +12,9 @@ from rdflib import Graph
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def check(version):
+def check():
     g = Graph()
-    g.parse(ROOT / "ontology" / f"peruvian_food_{version}.ttl")
+    g.parse(ROOT / "ontology" / "peruvian_food.ttl")
     with tempfile.NamedTemporaryFile(suffix=".owl", delete=False) as tmp:
         g.serialize(tmp.name, format="xml")  # owlready2 does not read Turtle
     world = owlready2.World()
@@ -23,15 +23,15 @@ def check(version):
         with onto:
             owlready2.sync_reasoner_hermit(world, infer_property_values=False, debug=0)
     except owlready2.OwlReadyInconsistentOntologyError:
-        return f"{version}: INCONSISTENTE"
+        return "INCONSISTENTE"
     finally:
         Path(tmp.name).unlink()
     unsatisfiable = list(world.inconsistent_classes())
-    return (f"{version}: consistente (HermiT); clases: {len(list(onto.classes()))}, "
+    return (f"consistente (HermiT); clases: {len(list(onto.classes()))}, "
             f"individuos: {len(list(onto.individuals()))}, clases insatisfacibles: {len(unsatisfiable)}")
 
 
 if __name__ == "__main__":
-    lines = [check(v) for v in ("base", "refined")]
-    (ROOT / "results" / "consistency.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines))
+    line = check()
+    (ROOT / "results" / "consistency.txt").write_text(line + "\n", encoding="utf-8")
+    print(line)

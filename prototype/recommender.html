@@ -55,8 +55,6 @@ li.plato{padding:.85rem 0;border-bottom:1px solid var(--line)}
 .tag.alg{border-color:var(--err);color:var(--err)}
 .tag.prof{border-color:var(--ok);color:var(--ok)}
 .tag.none{color:var(--muted)}
-.note{font-size:.85rem;margin-top:.3rem;color:var(--err)}
-.note.miss{color:var(--muted)}
 .aviso{margin-top:1.4rem;font-size:.85rem;color:var(--muted);border-left:4px solid var(--aji);padding-left:.8rem}
 .vacio{padding:2rem 0;color:var(--muted)}
 </style>
@@ -78,18 +76,16 @@ li.plato{padding:.85rem 0;border-bottom:1px solid var(--line)}
 <select id="region"><option value="">Costa, sierra y selva</option><option value="Costa">Costa</option><option value="Sierra">Sierra</option><option value="Selva">Selva</option></select></fieldset>
 <fieldset><label class="field-label" for="city">Ciudad</label>
 <select id="city"><option value="">Todas</option></select></fieldset>
-<label><input type="checkbox" id="compare"> Comparar con la versión base</label>
 <div class="row"><button type="submit" id="search">Buscar platos</button><button type="button" class="sec" id="clear">Limpiar</button></div>
 <details><summary>Conexión con el servidor</summary>
 <p><label for="url" style="display:block">Dirección del servicio</label><input type="text" id="url" value="https://peruvian-food-ontology.onrender.com"></p>
-<p><label for="version" style="display:block">Versión del motor</label><select id="version"><option value="refined">Refinada</option><option value="base">Base</option></select></p></details>
+</details>
 </form>
 <section aria-labelledby="t">
 <h2 id="t" style="margin:0 0 .6rem;font-size:1.3rem">Platos compatibles</h2>
 <div class="examples" aria-label="Consultas de ejemplo" id="examples"></div>
 <p id="status" role="status" aria-live="polite">Elige tus filtros o prueba una consulta de ejemplo.</p>
 <ul id="results"></ul>
-<div id="comparison"></div>
 <details><summary>Ver la consulta SPARQL generada</summary><pre id="sparql">Aún no hay consulta.</pre></details>
 <p class="aviso">Prototipo académico. Confirma siempre los ingredientes con el restaurante: este resultado no reemplaza la indicación de un profesional de la salud.</p>
 </section>
@@ -112,12 +108,12 @@ $("#examples").innerHTML=EXAMPLES.map(([t],i)=>`<button type="button" data-i="${
 
 const localName=v=>v?v.value.split("#").pop():"";
 const escapeHtml=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const endpoint=version=>`${$("#url").value.trim().replace(/\/+$/,"")}/${version}/query`;
+const endpoint=()=>`${$("#url").value.trim().replace(/\/+$/,"")}/platos/query`;
 
-async function runQuery(version,query,timeoutMs=90000){
+async function runQuery(query,timeoutMs=90000){
   const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
-    const r=await fetch(endpoint(version),{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/sparql-results+json"},body:"query="+encodeURIComponent(query)});
+    const r=await fetch(endpoint(),{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/sparql-results+json"},body:"query="+encodeURIComponent(query)});
     if(!r.ok) throw new Error("El servidor respondió con el código "+r.status+".");
     return (await r.json()).results.bindings;
   }finally{clearTimeout(timer)}
@@ -142,56 +138,34 @@ function buildQuery(){
   if(excluded.length) lines.push(`  FILTER NOT EXISTS { ?plato pf:contieneAlergeno ?a . VALUES ?a { ${excluded.join(" ")} } }`);
   return [...lines,...DETAILS,GROUP].join("\n");
 }
-// details of given dishes in one version, to explain why the other version disagreed
-const detailsQuery=iris=>[PREFIXES+SELECT,`  VALUES ?plato { ${iris.map(i=>`<${i}>`).join(" ")} }`,"  ?plato rdfs:label ?nombre .",...DETAILS,GROUP].join("\n");
-
 function tags(b){
   const algs=(b.alergenos?.value||"").split(" ").filter(Boolean).map(i=>ALLERGEN_LABEL[i.split("#").pop().replace(/^alergeno_/,"")]||i.split("#").pop());
   const profs=(b.perfiles?.value||"").split(" ").filter(Boolean).map(i=>PROFILE_LABEL[i.split("#").pop()]);
   return `<div class="tags">${algs.length?algs.map(a=>`<span class="tag alg">Contiene ${escapeHtml(a.toLowerCase())}</span>`).join(""):'<span class="tag none">Sin alérgenos del catálogo</span>'}${profs.map(p=>`<span class="tag prof">${escapeHtml(p)}</span>`).join("")}</div>`;
 }
-function renderDish(b,note=""){
+function renderDish(b){
   const region=localName(b.region).toLowerCase();
   const technique=localName(b.tecnica).replace(/^tecnica_/,"").replace(/_/g," ");
   return `<li class="plato"><div class="linea"><span class="nombre">${escapeHtml(b.nombre.value)}</span><span class="guia"></span><span class="region ${escapeHtml(region)}">${escapeHtml(region.charAt(0).toUpperCase()+region.slice(1))}</span></div>
-  <div class="datos">${b.ciudad?`<span>Ciudad: ${escapeHtml(b.ciudad.value)}</span>`:""}${b.tipo?`<span>Tipo: ${escapeHtml(b.tipo.value)}</span>`:""}${technique?`<span>Cocción: ${escapeHtml(technique)}</span>`:""}</div>${tags(b)}${note}</li>`;
+  <div class="datos">${b.ciudad?`<span>Ciudad: ${escapeHtml(b.ciudad.value)}</span>`:""}${b.tipo?`<span>Tipo: ${escapeHtml(b.tipo.value)}</span>`:""}${technique?`<span>Cocción: ${escapeHtml(technique)}</span>`:""}</div>${tags(b)}</li>`;
 }
 
 async function search(e){
   e?.preventDefault();
   const query=buildQuery(); $("#sparql").textContent=query;
-  const compare=$("#compare").checked, version=compare?"refined":$("#version").value;
   const status=$("#status"), button=$("#search"), start=performance.now();
   status.className=""; status.textContent="Consultando… si el servidor estaba dormido, puede tardar cerca de un minuto."; button.disabled=true;
-  $("#results").innerHTML=""; $("#comparison").innerHTML="";
+  $("#results").innerHTML="";
   try{
-    const [rows,baseRows]=await Promise.all([runQuery(version,query),compare?runQuery("base",query):null]);
+    const rows=await runQuery(query);
     const elapsedMs=Math.round(performance.now()-start);
-    const label=version==="base"?"base":"refinada";
-    status.textContent=rows.length?`${rows.length} platos compatibles (versión ${label}, ${elapsedMs} ms).`:`0 platos en ${elapsedMs} ms.`;
+    status.textContent=rows.length?`${rows.length} platos compatibles (${elapsedMs} ms).`:`0 platos en ${elapsedMs} ms.`;
     $("#results").innerHTML=rows.length?rows.map(b=>renderDish(b)).join(""):'<li class="vacio">Ningún plato cumple todos los filtros. Quita una restricción para ampliar la búsqueda.</li>';
-    if(compare) await renderComparison(rows,baseRows);
   }catch(err){
     status.className="error";
     status.textContent=err.name==="AbortError"?"El servidor no respondió en 90 segundos. Espera un momento y vuelve a buscar."
       :`No se pudo consultar el servidor. ${err.message} Revisa la dirección en "Conexión con el servidor".`;
   }finally{button.disabled=false}
-}
-
-async function renderComparison(refinedRows,baseRows){
-  const refinedIris=new Set(refinedRows.map(b=>b.plato.value)), baseIris=new Set(baseRows.map(b=>b.plato.value));
-  const onlyBase=baseRows.filter(b=>!refinedIris.has(b.plato.value));
-  const onlyRefined=refinedRows.filter(b=>!baseIris.has(b.plato.value));
-  let html="";
-  if(onlyBase.length){
-    const why=Object.fromEntries((await runQuery("refined",detailsQuery(onlyBase.map(b=>b.plato.value)))).map(b=>[b.plato.value,b]));
-    html+=`<h3>La versión base también los recomendaba (${onlyBase.length})</h3><p>La versión refinada los descarta. Debajo de cada uno se ve lo que la refinada sabe del plato y la base no.</p><ul>`+
-      onlyBase.map(b=>renderDish(b,`<div class="note">Versión refinada:</div>${why[b.plato.value]?tags(why[b.plato.value]):""}`)).join("")+"</ul>";
-  }
-  if(onlyRefined.length)
-    html+=`<h3>La versión base no los encontraba (${onlyRefined.length})</h3><p>Platos compatibles que la versión base dejaba fuera.</p><ul>`+onlyRefined.map(b=>renderDish(b,'<div class="note miss">Omitido por la versión base</div>')).join("")+"</ul>";
-  if(!html) html='<h3>Ambas versiones coinciden</h3><p>Para estos filtros, la versión base y la refinada recomiendan los mismos platos.</p>';
-  $("#comparison").innerHTML=html;
 }
 
 function applyExample(i){
@@ -207,7 +181,7 @@ async function connect(){
   const server=$("#server");
   const slow=setTimeout(()=>{server.textContent="El servidor gratuito está despertando; puede tardar cerca de un minuto."},4000);
   try{
-    const rows=await runQuery("refined",PREFIXES+"SELECT DISTINCT ?ciudad WHERE { ?p pf:ciudad ?ciudad } ORDER BY ?ciudad");
+    const rows=await runQuery(PREFIXES+"SELECT DISTINCT ?ciudad WHERE { ?p pf:ciudad ?ciudad } ORDER BY ?ciudad");
     $("#city").insertAdjacentHTML("beforeend",rows.map(b=>`<option value="${escapeHtml(b.ciudad.value)}">${escapeHtml(b.ciudad.value)}</option>`).join(""));
     server.className="ready"; server.textContent="Servidor listo.";
   }catch{
@@ -217,7 +191,7 @@ async function connect(){
 
 $("#f").addEventListener("submit",search);
 $("#examples").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"); if(b) applyExample(+b.dataset.i)});
-$("#clear").addEventListener("click",()=>{$("#f").reset();$("#results").innerHTML="";$("#comparison").innerHTML="";$("#status").className="";$("#status").textContent="Elige tus filtros o prueba una consulta de ejemplo.";});
+$("#clear").addEventListener("click",()=>{$("#f").reset();$("#results").innerHTML="";$("#status").className="";$("#status").textContent="Elige tus filtros o prueba una consulta de ejemplo.";});
 connect();
 </script>
 </body>

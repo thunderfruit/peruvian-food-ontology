@@ -1,7 +1,7 @@
 # Despliegue en Render
 
-Fuseki sirve las dos versiones de la ontología en modo solo lectura:
-`/base/query` y `/refined/query`. Las ontologías van dentro de la imagen; tras cada `build.py` se hace commit y push, y Render reconstruye y vuelve a desplegar.
+Fuseki sirve la ontología en modo solo lectura en
+`/platos/query`. La ontología va dentro de la imagen; tras cada `build.py` se hace commit y push, y Render reconstruye y vuelve a desplegar.
 
 Servicio: https://peruvian-food-ontology.onrender.com (interfaz de Fuseki en esa misma dirección).
 
@@ -10,7 +10,7 @@ Servicio: https://peruvian-food-ontology.onrender.com (interfaz de Fuseki en esa
 ```bash
 podman build -f deploy/Dockerfile -t peruvian-food-fuseki .
 podman run --rm -p 8080:8080 peruvian-food-fuseki
-python scripts/evaluate.py --endpoint 'http://localhost:8080/{version}/query'
+python scripts/evaluate.py --endpoint 'http://localhost:8080/platos/query'
 ```
 
 Interfaz de Fuseki: http://localhost:8080
@@ -32,7 +32,7 @@ Con la capa gratuita, el servicio se duerme tras unos 15 minutos sin consultas; 
 Evaluación contra la nube:
 
 ```bash
-python scripts/evaluate.py --endpoint 'https://peruvian-food-ontology.onrender.com/{version}/query'
+python scripts/evaluate.py --endpoint 'https://peruvian-food-ontology.onrender.com/platos/query'
 ```
 
 Comprobación rápida (debe responder 200; una operación de actualización, 405):

@@ -2,7 +2,7 @@
 
 [Español](README.es.md)
 
-An OWL 2 ontology of Peruvian dishes (coast, highlands and jungle, with emphasis on Trujillo) that recommends dishes according to allergies, dietary restrictions and qualitative weight-control profiles. It is evaluated with precision, recall and F1 over SPARQL queries, comparing a base and a refined version of the inference engine. The data and the interface are in Spanish.
+An OWL 2 ontology of Peruvian dishes (coast, highlands and jungle, with emphasis on Trujillo) that recommends dishes according to allergies, dietary restrictions and qualitative weight-control profiles. It is an ontology-based expert system: knowledge base, rule engine, an explanation for each recommendation and a web interface. It is evaluated with precision, recall and F1 over SPARQL queries. The data and the interface are in Spanish.
 
 **Live prototype:** https://thunderfruit.github.io/peruvian-food-ontology/prototype/recommender.html
 
@@ -10,21 +10,15 @@ An OWL 2 ontology of Peruvian dishes (coast, highlands and jungle, with emphasis
 
 **Status:** course project in development. **Do not use it for decisions about allergies or health.**
 
-## Screenshot
-
-**Compatible dishes for the chosen filters**
-
-![Compatible dishes for the chosen filters](docs/img/recommender.png)
-
 ## Structure
 
 | Folder | Contents |
 |---|---|
 | `data/` | Dish and ingredient dataset |
-| `ontology/` | Ontology (`.ttl` / `.owl`), base and refined versions |
-| `queries/` | SPARQL queries and expected results (gold standard) |
+| `ontology/` | Ontology (`.ttl`) and its inference rules |
+| `queries/` | SPARQL queries |
 | `scripts/` | Python programs to populate and evaluate the ontology |
-| `results/` | Results per query and version, statistics and charts |
+| `results/` | Results per query and summary |
 | `deploy/` | Apache Jena Fuseki deployment on Render |
 | `prototype/` | Web interface of the recommender, which queries the deployed service |
 
@@ -32,9 +26,8 @@ An OWL 2 ontology of Peruvian dishes (coast, highlands and jungle, with emphasis
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/build.py base       # ontology/peruvian_food_base.ttl
-.venv/bin/python scripts/build.py refined    # ontology/peruvian_food_refined.ttl
-.venv/bin/python scripts/evaluate.py         # results/metrics_*.csv and results/summary.md
+.venv/bin/python scripts/build.py              # ontology/peruvian_food.ttl
+.venv/bin/python scripts/evaluate.py           # results/metrics.csv and results/summary.md
 .venv/bin/python scripts/check_consistency.py  # HermiT (needs Java): results/consistency.txt
 ```
 
@@ -43,15 +36,15 @@ Deployment: `deploy/README.md`.
 ## How it works
 
 - `data/*.csv` is the only data source. `build.py` validates it, turns it into OWL individuals over `ontology/tbox.ttl` and applies the inference rules (SPARQL Update), so the result is materialized.
-- **Base** = `rules/core` (ingredient allergens, diets) + `rules/profiles_base` (profiles from cooking technique and direct categories only).
-- **Refined** = `rules/refine` (regional synonyms, derived ingredients through the `tieneIngrediente or tieneComponente` chain, cross-contact) + `rules/core` + `rules/profiles_refined` (profiles that also consider sugar, animal fat, peanuts and tree nuts, several dairy items and the main protein source).
-- Both versions answer the same queries (`queries/queries.csv`).
-- Data: 100 dishes (50 coast, 30 highlands, 20 jungle; 9 from Trujillo), 146 ingredients with 59 synonyms, 30 queries.
+- **Rules**, in order: `rules/ingredients` (regional synonyms, derived ingredients through the `tieneIngrediente or tieneComponente` chain, cross-contact), `rules/core` (allergens and diets) and `rules/profiles` (profiles from cooking technique, sugar, animal fat, peanuts and tree nuts, dairy and the main protein source).
+- The 30 queries are in `queries/queries.csv`.
+- Data: 100 dishes (50 coast, 30 highlands, 20 jungle; 9 from Trujillo), 146 ingredients with 59 synonyms.
 - **Sources:** each dish in `dishes.csv` cites at least one institutional source (INEI, PromPerú, Andina, Ministry of Culture, INS or TV Perú).
 
 ## Limitations
 
-The gold standard (`data/gold_dishes.csv`), like the dataset, was drafted with an AI (Claude) from the cited recipes. A blind manual annotation and validation by a specialist are still pending, so **the metrics are preliminary**.
+- The gold standard (`data/gold_dishes.csv`), like the dataset, was drafted with an AI (Claude) from the cited recipes. A blind manual annotation and validation by a specialist are still pending, so **the metrics are preliminary**.
+- Profile criteria were adjusted after analyzing errors on the same test queries, so the metrics may be optimistic.
 
 ## License
 
