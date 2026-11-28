@@ -10,6 +10,10 @@ An OWL 2 ontology of Peruvian dishes (coast, highlands and jungle, with emphasis
 
 **Status:** course project in development. **Do not use it for decisions about allergies or health.**
 
+## Screenshot
+
+![Compatible dishes for the chosen filters](docs/img/recommender.png)
+
 ## Structure
 
 | Folder | Contents |

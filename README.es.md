@@ -10,6 +10,10 @@ Ontología OWL 2 de platos de la cocina peruana (costa, sierra y selva, con énf
 
 **Estado:** proyecto de curso en desarrollo; no usar para decisiones sobre alergias o salud.
 
+## Captura
+
+![Platos compatibles según los filtros](docs/img/recommender.png)
+
 ## Estructura
 
 | Carpeta | Contenido |
