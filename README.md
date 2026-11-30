@@ -24,13 +24,14 @@ An OWL 2 ontology of Peruvian dishes (coast, highlands and jungle, with emphasis
 | `scripts/` | Python programs to populate and evaluate the ontology |
 | `results/` | Results per query and summary |
 | `deploy/` | Apache Jena Fuseki deployment on Render |
-| `prototype/` | Web interface of the recommender, which queries the deployed service |
+| `prototype/` | Web interface: `recommender.html` (search) and `how.html` (how each result is obtained). It lists from a local copy (`data.js`) and confirms with the deployed service |
 
 ## Usage
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/build.py              # ontology/peruvian_food.ttl
+.venv/bin/python scripts/web_data.py           # prototype/data.js and photo credits
 .venv/bin/python scripts/evaluate.py           # results/metrics.csv and results/summary.md
 .venv/bin/python scripts/check_consistency.py  # HermiT (needs Java): results/consistency.txt
 ```
@@ -52,4 +53,4 @@ Deployment: `deploy/README.md`.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The dish photos in `prototype/img/` keep their own licences: see [their credits](prototype/img/README.md).

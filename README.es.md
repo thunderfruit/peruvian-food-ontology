@@ -24,13 +24,14 @@ Ontología OWL 2 de platos de la cocina peruana (costa, sierra y selva, con énf
 | `scripts/` | Programas en Python: poblado de la ontología y evaluación |
 | `results/` | Resultados por consulta y resumen |
 | `deploy/` | Despliegue de Apache Jena Fuseki en Render |
-| `prototype/` | Interfaz web del recomendador (`recommender.html`), consulta el servicio desplegado |
+| `prototype/` | Interfaz web: `recommender.html` (búsqueda) y `how.html` (cómo se obtiene cada resultado). Lista desde una copia local (`data.js`) y confirma con el servicio desplegado |
 
 ## Uso
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/build.py              # ontology/peruvian_food.ttl
+.venv/bin/python scripts/web_data.py           # prototype/data.js y créditos de las fotos
 .venv/bin/python scripts/evaluate.py           # results/metrics.csv y results/summary.md
 .venv/bin/python scripts/check_consistency.py  # HermiT (necesita Java): results/consistency.txt
 ```
@@ -52,4 +53,4 @@ Despliegue: `deploy/README.md`.
 
 ## Licencia
 
-[MIT](LICENSE).
+[MIT](LICENSE). Las fotos de `prototype/img/` conservan su propia licencia: ver [sus créditos](prototype/img/README.md).

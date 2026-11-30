@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo funciona el recomendador</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>¿Qué puedo pedir hoy?</h1>
+<span id="server" role="status"></span>
+<a id="nav" href="recommender.html">Volver a buscar</a>
+</header>
+<main class="how">
+<section class="wide">
+<h2>Sigue un plato paso a paso</h2>
+<p>Ejemplos:</p>
+<div class="tools" id="examples"></div>
+<select id="pick" aria-label="Plato a seguir"></select>
+<ol class="flow" id="flow"></ol>
+<div id="stage" aria-live="polite"></div>
+<div class="tools"><button type="button" data-move="-1">Paso anterior</button><button type="button" data-move="1">Paso siguiente</button><button type="button" class="share">Copiar enlace</button></div>
+</section>
+<section class="wide">
+<h2>Tu lista, filtro por filtro</h2>
+<ol class="funnel" id="funnel"></ol>
+<h2>De la receta a tu pantalla</h2>
+<ol class="pipe"><li>Recetas con fuente (CSV)</li><li>Ontología</li><li>Reglas (<span id="triples"></span> hechos)</li><li>Servidor Fuseki</li><li>Consulta SPARQL</li></ol>
+<details><summary>Reglas que aplica</summary>
+<dl>
+<dt>Ingredientes escondidos</dt><dd>Un sinónimo regional cuenta como el ingrediente principal. Una salsa o masa aporta todos sus componentes.</dd>
+<dt>Alérgenos</dt><dd>Un plato contiene los alérgenos de sus ingredientes, más los de contaminación cruzada declarada.</dd>
+<dt>Vegetariano y vegano</dt><dd>Vegetariano: sin carne, ave, pescado, marisco ni grasa animal. Vegano: además sin lácteos, huevo ni miel.</dd>
+<dt>Bajo en calorías</dt><dd>Técnica saludable; sin grasa animal, carne grasa, azúcar, maní, frutos secos ni dos o más lácteos.</dd>
+<dt>Alto en proteínas</dt><dd>Carne, ave, pescado, marisco o legumbre como fuente principal; no aplica a postres ni bebidas.</dd>
+<dt>Perder peso</dt><dd>Bajo en calorías y alto en proteínas a la vez.</dd>
+<dt>Mantener peso</dt><dd>Sin fritura, carne grasa, grasa animal ni azúcar añadido.</dd>
+</dl>
+</details>
+<details><summary>Consulta SPARQL de tus filtros</summary><pre id="sparql"></pre></details>
+<details><summary>Créditos de las fotos</summary><p>Cada foto conserva su licencia. Se redujeron de tamaño y se muestran recortadas.</p><ul id="credits"></ul></details>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
