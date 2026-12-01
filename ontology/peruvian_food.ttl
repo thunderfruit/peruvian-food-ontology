@@ -497,13 +497,13 @@ pf:plato_causa_limena a owl:NamedIndividual,
         pf:ingrediente_pollo ;
     pf:tipoDePlato "entrada" .
 
-pf:plato_cebiche_amazonico a owl:NamedIndividual,
+pf:plato_ceviche_amazonico a owl:NamedIndividual,
         pf:Plato,
         pf:PlatoAltoEnProteinas,
         pf:PlatoAptoParaMantenimientoDePeso,
         pf:PlatoAptoParaPerdidaDePeso,
         pf:PlatoBajoEnCalorias ;
-    rdfs:label "Cebiche amazónico"@es ;
+    rdfs:label "Ceviche amazónico"@es ;
     pf:contieneAlergeno pf:alergeno_pescado ;
     pf:fuente "Andina, Expo Amazónica 2023 (22-09-2023)" ;
     pf:region pf:Selva ;
