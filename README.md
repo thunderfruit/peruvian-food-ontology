@@ -48,7 +48,7 @@ Deployment: `deploy/README.md`.
 
 ## Limitations
 
-- The gold standard (`data/gold_dishes.csv`), like the dataset, was drafted with an AI (Claude) from the cited recipes. A blind manual annotation and validation by a specialist are still pending, so **the metrics are preliminary**.
+- The reference (`data/gold_dishes.csv`) was revised from independent annotation by two people per dish. Validation by a nutrition specialist is still pending, and the nutritional profiles were not annotated.
 - Profile criteria were adjusted after analyzing errors on the same test queries, so the metrics may be optimistic.
 
 ## License

@@ -48,7 +48,7 @@ Despliegue: `deploy/README.md`.
 
 ## Limitaciones
 
-- El gold standard (`data/gold_dishes.csv`), igual que el conjunto de datos, se redactó con una IA (Claude) a partir de las recetas citadas. Faltan la anotación manual a ciegas y la validación de un especialista, así que **las métricas son preliminares**.
+- La referencia (`data/gold_dishes.csv`) se revisó a partir de la anotación independiente de dos personas por plato. Falta la validación de un especialista en nutrición, y los perfiles nutricionales no se anotaron.
 - Los criterios de perfil se ajustaron al analizar errores sobre las mismas consultas de prueba, así que las métricas pueden ser optimistas.
 
 ## Licencia
